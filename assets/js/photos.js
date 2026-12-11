@@ -15,6 +15,6 @@ window.PHOTOS = {
   "set-econ":    { "id": 30521657, "alt": "A street market with fruit stalls and shoppers" },
   "set-newton":  { "id": 9785609,  "alt": "A Newton's cradle casting shadows in studio light" },
   "set-water":   { "id": 38785283, "alt": "A mountain stream running over rocks in a forest" },
-  "set-mughal":  { "id": 13659051, "alt": "The red sandstone walls of Lahore Fort" },
+  "set-mughal":  { "id": 13659051, "alt": "Domed pavilions along an old fort wall under a grey sky" },
   "set-stack":   { "id": 5125366,  "alt": "Close-up of colourful code on a screen" }
 };

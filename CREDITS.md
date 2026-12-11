@@ -19,5 +19,5 @@ which allows free use without attribution. They are listed here with a link to e
 | `assets/img/set-econ.jpg` | A street market with fruit stalls and shoppers | https://www.pexels.com/photo/30521657/ |
 | `assets/img/set-newton.jpg` | A Newton's cradle casting shadows in studio light | https://www.pexels.com/photo/9785609/ |
 | `assets/img/set-water.jpg` | A mountain stream running over rocks in a forest | https://www.pexels.com/photo/38785283/ |
-| `assets/img/set-mughal.jpg` | The red sandstone walls of Lahore Fort | https://www.pexels.com/photo/13659051/ |
+| `assets/img/set-mughal.jpg` | Domed pavilions along an old fort wall under a grey sky | https://www.pexels.com/photo/13659051/ |
 | `assets/img/set-stack.jpg` | Close-up of colourful code on a screen | https://www.pexels.com/photo/5125366/ |
