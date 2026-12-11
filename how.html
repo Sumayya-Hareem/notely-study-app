@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works | Notely</title>
+<meta name="description" content="How Notely turns plain notes into key terms, a summary, flashcards and a quiz, with a live example you can edit.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/study.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body data-page="how">
+<div id="site-header"></div>
+<main id="main">
+  <section class="pagehead">
+    <div class="wrap">
+      <h1>How Notely turns notes into study tools</h1>
+      <p class="lead">There is no hidden step. The built-in engine counts words, scores sentences and rearranges your own wording. You can watch it work below.</p>
+    </div>
+  </section>
+
+  <section class="wrap how-grid">
+    <div class="how-steps">
+      <h2>Four steps, in order</h2>
+      <ol class="steps">
+        <li><h3>Split into sentences</h3><p>Your notes are cut into sentences. Bullets and numbering are removed, and abbreviations such as “e.g.” are not mistaken for sentence ends.</p></li>
+        <li><h3>Find the key terms</h3><p>Common words like “the” and “which” are ignored. Words and word pairs that repeat are the key terms. Plurals count as the same word.</p></li>
+        <li><h3>Score each sentence</h3><p>A sentence scores higher when it holds several key terms. Very long sentences are marked down, and the opening sentence gets a small boost.</p></li>
+        <li><h3>Build the study tools</h3><p>The best sentences make the summary. Sentences that define something become question cards. Others get a key term blanked out for the fill-in cards and the quiz.</p></li>
+      </ol>
+    </div>
+
+    <div class="insp" aria-labelledby="insp-h">
+      <h2 id="insp-h">Watch it work</h2>
+      <p class="msg">Edit the text. The results below change as you type.</p>
+      <label class="sr" for="insp-text">Text to analyse</label>
+      <textarea id="insp-text" rows="6" spellcheck="true"></textarea>
+      <div id="insp-out" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap band-grid">
+      <div class="band-photo ph"><img src="assets/img/lib-group.jpg" alt="A group of students studying together in a university library" loading="lazy"></div>
+      <div>
+        <h2>Practice that keeps coming back</h2>
+        <p class="lead">Every card starts as new. Get it right in a round and it moves to “right once”. Get it right in a second round and it counts as known. Miss it at any point and it goes straight back to the end of the queue and starts again.</p>
+        <ul class="stages" aria-label="Card stages">
+          <li>New</li><li>Right once</li><li>Known</li>
+        </ul>
+        <p class="fine">The progress bar for each note in the workspace shows how many of its cards are known.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap faq-wrap">
+    <h2>Plain answers</h2>
+    <div class="faq">
+      <details><summary>Does Notely use AI?</summary><div class="ans"><p>Not by default. The built-in engine is a set of fixed rules that runs in your browser. The code has one clearly marked place, <code>LLM_PROVIDER</code>, where a language model can be connected to write better summaries and cards. If you connect one, your notes go to the service you choose.</p></div></details>
+      <details><summary>Where are my notes stored?</summary><div class="ans"><p>In your browser’s local storage, on this device. Nothing is uploaded. If you clear your browser data, the notes are gone, so copy anything you want to keep.</p></div></details>
+      <details><summary>What kind of notes work best?</summary><div class="ans"><p>Full sentences in English, at least a hundred words. Definitions such as “X is Y” give the best question cards. Short bullet fragments give weaker cards because the engine has less to work with.</p></div></details>
+      <details><summary>Why is a card sometimes awkward?</summary><div class="ans"><p>The engine only rearranges your own sentences, so it can miss meaning. Every fill-in card and quiz answer shows the original sentence afterwards, so you can always check it against what you wrote.</p></div></details>
+      <details><summary>Can I use my own text files?</summary><div class="ans"><p>Yes. In the workspace, choose “Open a text file” and pick a .txt or .md file under 300 KB. It opens as a new note.</p></div></details>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/photos.js"></script>
+<script src="assets/js/engine.js"></script>
+<script src="assets/js/sets.js"></script>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/how.js"></script>
+</body>
+</html>

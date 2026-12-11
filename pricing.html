@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing | Notely</title>
+<meta name="description" content="Notely is free for one student. Plus adds sync and export. Campus is for classes.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/study.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body data-page="pricing">
+<div id="site-header"></div>
+<main id="main">
+  <section class="pagehead">
+    <div class="wrap">
+      <h1>Free for your notes. Paid for everything around them.</h1>
+      <p class="lead">The summary, flashcards and quiz are free for everyone. Plus adds the things you need once you study on more than one device.</p>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="bill">
+      <div class="seg" role="radiogroup" aria-label="Billing period">
+        <button type="button" role="radio" aria-checked="true" data-b="m">Monthly</button>
+        <button type="button" role="radio" aria-checked="false" data-b="y">Yearly</button>
+      </div>
+      <p class="msg" id="save-msg">Pay yearly and save a third.</p>
+    </div>
+
+    <div class="plans">
+      <article class="plan">
+        <h2>Free</h2>
+        <p class="who">For one student</p>
+        <p class="price"><b>Rs 0</b><span>always</span></p>
+        <ul class="inc">
+          <li>Unlimited notes in your browser</li>
+          <li>Summary, flashcards and quiz</li>
+          <li>All study sets</li>
+          <li>Open text and Markdown files</li>
+        </ul>
+        <a class="btn ghost" href="workspace.html?new=1">Open the workspace</a>
+      </article>
+
+      <article class="plan feat">
+        <p class="flag">Recommended</p>
+        <h2>Plus</h2>
+        <p class="who">For exam season and beyond</p>
+        <p class="price"><b id="plus-price">Rs 900</b><span id="plus-per">a month</span></p>
+        <p class="sub-price" id="plus-sub">Billed monthly. Cancel any time.</p>
+        <ul class="inc">
+          <li>Everything in Free</li>
+          <li>Sync notes across your devices</li>
+          <li>Export cards to PDF and Anki</li>
+          <li>Study reminders from your progress</li>
+          <li>Language-model summaries</li>
+        </ul>
+        <button class="btn amber" type="button" id="join">Join the Plus waitlist</button>
+      </article>
+
+      <article class="plan">
+        <h2>Campus</h2>
+        <p class="who">For a class or a school</p>
+        <p class="price"><b>Custom</b><span>per class</span></p>
+        <ul class="inc">
+          <li>Everything in Plus for every student</li>
+          <li>Share a set with a whole class</li>
+          <li>See which cards a class finds hard</li>
+          <li>Set up help for your teachers</li>
+        </ul>
+        <a class="btn ghost" href="about.html#feedback">Talk to us</a>
+      </article>
+    </div>
+    <p class="fine plans-note">The plans on this page are a design exercise for a portfolio. Nothing here can be bought, and the waitlist form stores your email only in this browser.</p>
+  </section>
+
+  <section class="wrap cmp-wrap" aria-labelledby="cmp-h">
+    <h2 id="cmp-h">Compare the plans</h2>
+    <div class="scroll-x">
+      <table class="cmp">
+        <thead><tr><th scope="col">Feature</th><th scope="col">Free</th><th scope="col">Plus</th><th scope="col">Campus</th></tr></thead>
+        <tbody id="cmp-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap band-grid">
+      <div class="band-photo ph"><img src="assets/img/campus.jpg" alt="A group of students studying together outdoors on a campus" loading="lazy"></div>
+      <div>
+        <h2>Notely for a whole class</h2>
+        <p class="lead">Teachers can share one set with every student, and students keep their own copy to edit and revise. Pricing depends on class size, so we ask you to get in touch.</p>
+        <a class="btn" href="about.html#feedback">Talk to us about Campus</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap faq-wrap">
+    <h2>Questions about plans</h2>
+    <div class="faq">
+      <details><summary>Do my notes count towards a limit?</summary><div class="ans"><p>No. Notes are stored in your browser, so Notely does not limit how many you keep. Your browser sets its own storage limit, which is large enough for thousands of pages of text.</p></div></details>
+      <details><summary>What happens to my notes if I clear my browser data?</summary><div class="ans"><p>They are deleted, because they only live in that browser. Sync is the Plus feature that keeps a copy you can bring back.</p></div></details>
+      <details><summary>Is there a student price?</summary><div class="ans"><p>Plus is already priced for students. If a school buys Campus, every student in the class gets Plus at no cost to them.</p></div></details>
+      <details><summary>Can I cancel Plus?</summary><div class="ans"><p>Yes, at any time. You keep Plus until the end of the period you paid for, and your notes stay on your devices.</p></div></details>
+    </div>
+  </section>
+</main>
+
+<dialog id="wl" aria-labelledby="wl-t">
+  <div class="dlg-head"><h2 id="wl-t">Join the Plus waitlist</h2><button class="dlg-x" type="button" id="wl-x" aria-label="Close">×</button></div>
+  <form id="wl-form" novalidate>
+    <div class="dlg-body">
+      <p class="msg" style="margin-bottom:14px">Plus is not open yet. Leave your email and you will be first to know.</p>
+      <div class="field" id="f-email"><label for="email">Email address</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"><span class="err" id="e-email" role="alert">Enter an email address like name@example.com.</span></div>
+      <p class="form-ok" id="wl-ok" role="status" hidden></p>
+    </div>
+    <div class="dlg-foot"><button class="btn" type="submit" id="wl-send">Join the waitlist</button><button class="btn ghost" type="button" id="wl-close">Close</button></div>
+  </form>
+</dialog>
+
+<div id="site-footer"></div>
+<script src="assets/js/photos.js"></script>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/pricing.js"></script>
+</body>
+</html>

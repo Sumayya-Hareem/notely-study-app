@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About | Notely</title>
+<meta name="description" content="Why Notely exists, what it believes about study tools, how it is built and what comes next.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/study.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body data-page="about">
+<div id="site-header"></div>
+<main id="main">
+  <section class="pagehead">
+    <div class="wrap">
+      <h1>A small study tool that does a few things carefully</h1>
+      <p class="lead">Notely takes the notes you already have and turns them into things you can practise. It does not try to replace studying.</p>
+    </div>
+  </section>
+
+  <section class="wrap story">
+    <div class="story-text">
+      <h2>Why Notely exists</h2>
+      <p>Most students already write good notes. The hard part is the week before an exam, when those notes have to become questions you can answer without looking.</p>
+      <p>Making flashcards by hand takes longer than reading the notes again, so people skip it. Notely does the slow part for you and leaves the learning to you.</p>
+      <p>It works on text you wrote, in your own words, and it shows you the sentence behind every card, so you can see exactly where each question came from.</p>
+    </div>
+    <div class="story-photo ph"><img src="assets/img/desk-man.jpg" alt="A student writing notes at a desk" loading="lazy"></div>
+  </section>
+
+  <section class="wrap">
+    <h2 class="sec-h">What Notely is built around</h2>
+    <div class="principles">
+      <div><h3>Your notes stay yours</h3><p>Notes are stored in your browser and are never uploaded. You can delete one note or all of them at any time.</p></div>
+      <div><h3>Plain words</h3><p>Buttons say what they do. “Delete note” deletes a note. Errors say what went wrong and what to try.</p></div>
+      <div><h3>Honest about limits</h3><p>The built-in engine follows fixed rules and can miss meaning. Every card shows the sentence it came from, so you can judge it yourself.</p></div>
+      <div><h3>Usable by everyone</h3><p>Everything works from the keyboard, text is readable at large sizes, and animations stop if your device asks for less motion.</p></div>
+    </div>
+  </section>
+
+  <section class="band tint">
+    <div class="wrap built">
+      <div>
+        <h2>How it is built</h2>
+        <p class="lead">The whole site is plain HTML, CSS and JavaScript. There is no framework and no build step, so it opens straight from a folder.</p>
+        <p><a class="btn ghost" href="https://github.com/Sumayya-Hareem/notely-study-app">Read the source on GitHub</a></p>
+      </div>
+      <ul class="facts-list">
+        <li><b>The engine</b> is about a hundred lines. It counts words, scores sentences and rearranges your own text.</li>
+        <li><b>Storage</b> is the browser’s local storage, behind one small notes library used by every page.</li>
+        <li><b>A language model</b> can be connected in one place, <code>LLM_PROVIDER</code>, without changing anything else.</li>
+        <li><b>Tests</b> walk through every page: creating notes, opening sets, answering cards and the quiz, and deleting.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap road">
+    <h2 class="sec-h">What is done and what is next</h2>
+    <dl class="roadmap">
+      <div><dt>Summary, flashcards and quiz</dt><dd class="done">Done</dd></div>
+      <div><dt>Notes library with search</dt><dd class="done">Done</dd></div>
+      <div><dt>Ready-made study sets</dt><dd class="done">Done</dd></div>
+      <div><dt>Open text and Markdown files</dt><dd class="done">Done</dd></div>
+      <div><dt>Import from PDF</dt><dd class="next">Next</dd></div>
+      <div><dt>Export cards to Anki</dt><dd class="next">Next</dd></div>
+      <div><dt>Notes in Urdu</dt><dd class="next">Next</dd></div>
+      <div><dt>Review schedule based on your progress</dt><dd class="next">Next</dd></div>
+    </dl>
+  </section>
+
+  <section class="wrap fb-wrap" id="feedback">
+    <div class="fb-text">
+      <h2>Send feedback</h2>
+      <p class="lead">Tell us what worked, what confused you, or which subject you would like a study set for.</p>
+      <p class="fine">This form is part of a portfolio project. Your message is kept only in this browser and is not sent anywhere.</p>
+    </div>
+    <form class="fb-form" id="fb" novalidate>
+      <div class="field" id="g-name"><label for="name">Name (optional)</label><input id="name" type="text" autocomplete="name"></div>
+      <div class="field" id="g-email"><label for="mail">Email</label><input id="mail" type="email" autocomplete="email"><span class="err" id="er-mail" role="alert">Enter an email address like name@example.com.</span></div>
+      <div class="field" id="g-msg"><label for="msg">Message</label><textarea id="msg"></textarea><span class="err" id="er-msg" role="alert">Write at least ten characters so we can understand your message.</span></div>
+      <button class="btn" type="submit">Send feedback</button>
+      <p class="form-ok" id="fb-ok" role="status" hidden></p>
+    </form>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/photos.js"></script>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/about.js"></script>
+</body>
+</html>

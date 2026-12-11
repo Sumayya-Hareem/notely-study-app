@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study sets | Notely</title>
+<meta name="description" content="Ready-made notes on science, history, economics and computing. Open one in the workspace to get a summary, flashcards and a quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/study.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body data-page="sets">
+<div id="site-header"></div>
+<main id="main">
+  <section class="pagehead">
+    <div class="wrap">
+      <h1>Study sets</h1>
+      <p class="lead">Ready-made notes on common school and first-year topics. Open one in the workspace and it becomes your own copy to edit, with its own cards and quiz.</p>
+    </div>
+  </section>
+
+  <section class="wrap sets-wrap">
+    <div class="filters">
+      <div class="field find"><label for="q">Search sets</label><input id="q" type="search" placeholder="Try “price”, “leaf” or “queue”" autocomplete="off"></div>
+      <div class="subj" role="group" aria-label="Subject" id="subj"></div>
+    </div>
+    <p class="msg count" id="count" aria-live="polite"></p>
+    <div class="set-grid" id="grid"></div>
+    <div class="none" id="none" hidden>
+      <h2>No sets match</h2>
+      <p>Try a shorter word, or clear the subject filter.</p>
+      <button class="btn ghost" id="reset" type="button">Show all sets</button>
+    </div>
+  </section>
+</main>
+
+<dialog id="pv" aria-labelledby="pv-t">
+  <div class="dlg-head"><h2 id="pv-t"></h2><button class="dlg-x" type="button" id="pv-x" aria-label="Close preview">×</button></div>
+  <div class="dlg-body" id="pv-body"></div>
+  <div class="dlg-foot"><a class="btn" id="pv-go" href="workspace.html">Study this set</a><button class="btn ghost" type="button" id="pv-close">Close</button></div>
+</dialog>
+
+<div id="site-footer"></div>
+<script src="assets/js/photos.js"></script>
+<script src="assets/js/engine.js"></script>
+<script src="assets/js/sets.js"></script>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/sets-page.js"></script>
+</body>
+</html>

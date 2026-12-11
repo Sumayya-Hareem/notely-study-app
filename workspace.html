@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workspace | Notely</title>
+<meta name="description" content="Write or paste your notes and study them as a summary, flashcards and a quiz. Your notes are saved in this browser only.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/study.css">
+<link rel="stylesheet" href="assets/css/workspace.css">
+</head>
+<body data-page="workspace">
+<div id="site-header"></div>
+<main id="main" class="ws">
+  <div class="ws-wrap ws-grid">
+
+    <aside class="rail" aria-labelledby="rail-h">
+      <div class="rail-head">
+        <h1 id="rail-h">Your notes</h1>
+        <button class="btn sm" id="new" type="button">New note</button>
+      </div>
+      <div class="rail-tools">
+        <label class="sr" for="find">Search your notes</label>
+        <input id="find" type="search" placeholder="Search your notes" autocomplete="off">
+        <label class="sr" for="addset">Add a study set</label>
+        <select id="addset"><option value="">Add a study set</option></select>
+      </div>
+      <ul class="nlist" id="nlist"></ul>
+      <p class="rail-empty msg" id="rail-empty" hidden>No notes match your search.</p>
+      <button class="linkbtn" id="wipe" type="button">Delete all notes and progress</button>
+    </aside>
+
+    <section class="sheet" aria-label="Editor">
+      <div class="sbar">
+        <label class="sr" for="title">Note title</label>
+        <input id="title" class="title" type="text" maxlength="80" placeholder="Untitled notes" autocomplete="off">
+        <output id="wc" aria-live="polite">0 words</output>
+      </div>
+      <div class="paper">
+        <div class="back" id="back" aria-hidden="true"></div>
+        <textarea id="notes" aria-label="Your notes" placeholder="Paste or type your notes here. English works best." spellcheck="true"></textarea>
+      </div>
+      <div class="sfoot">
+        <button class="btn ghost sm" id="open-file" type="button">Open a text file</button>
+        <input id="file" type="file" accept=".txt,.md,text/plain" hidden>
+        <button class="btn ghost sm" id="clear" type="button">Clear text</button>
+        <button class="btn ghost sm danger" id="del" type="button">Delete note</button>
+        <span class="saved" id="saved" role="status"></span>
+      </div>
+    </section>
+
+    <section class="study" aria-label="Study tools">
+      <div class="tabs" role="tablist" aria-label="Study tools">
+        <button class="tab" role="tab" id="t-sum" aria-controls="panel" aria-selected="true" data-tab="sum">Summary</button>
+        <button class="tab" role="tab" id="t-fc" aria-controls="panel" aria-selected="false" tabindex="-1" data-tab="fc">Flashcards<small id="n-fc"></small></button>
+        <button class="tab" role="tab" id="t-qz" aria-controls="panel" aria-selected="false" tabindex="-1" data-tab="qz">Quiz<small id="n-qz"></small></button>
+      </div>
+      <div class="pbody" id="panel" role="tabpanel" aria-labelledby="t-sum"></div>
+      <p class="mode msg" id="mode"></p>
+    </section>
+
+  </div>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/photos.js"></script>
+<script src="assets/js/engine.js"></script>
+<script src="assets/js/sets.js"></script>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/notes.js"></script>
+<script src="assets/js/workspace.js"></script>
+</body>
+</html>
