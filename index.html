@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notely | Turn class notes into a summary, flashcards and a quiz</title>
+<meta name="claude:search" content="Notely is a study app demo. Paste class notes and it highlights the key terms, writes a short summary, makes flashcards you can mark as known, and builds a multiple-choice quiz. Everything runs offline in the browser with a text-ranking engine, and an optional hook lets a language model take over. A portfolio project.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* A desk, an index card and a highlighter: pale blue-grey desk, white paper with a red margin, ink navy text, yellow only where the app has picked something out. */
+  --desk:#DCE4EE;--paper:#fff;--ink:#15233B;--ink2:#46566F;--hl:#FFE45C;--hl2:#FFF4B0;--red:#E5484D;--rule:#CFDCEE;--tab:#C3D0E3;--ok:#14663A;--bad:#A8231B;
+  --ui:"Archivo",system-ui,sans-serif;--serif:"Newsreader",Georgia,serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--desk);color:var(--ink);font:400 16px/1.5 var(--ui);-webkit-font-smoothing:antialiased}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.app{max-width:1240px;margin:0 auto;padding:22px 20px 56px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 22px;margin-bottom:22px}
+.brand{margin:0;font:800 1.9rem/1 var(--ui);letter-spacing:-.03em}
+.brand span{background:linear-gradient(transparent 52%,var(--hl) 52%,var(--hl) 90%,transparent 90%);padding:0 4px;margin:0 -4px}
+header p{margin:0;color:var(--ink2)}
+.main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:920px){.main{grid-template-columns:minmax(0,1fr)}}
+
+.sheet{background:var(--paper);border-radius:8px;box-shadow:0 1px 0 rgba(21,35,59,.18),0 14px 30px -18px rgba(21,35,59,.45)}
+.sbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:14px 18px;border-bottom:1px solid var(--rule)}
+.sbar h2{margin:0 auto 0 0;font:600 1.3rem/1.2 var(--serif)}
+.sbar output{color:var(--ink2);font-size:.88rem}
+.btn{padding:8px 14px;border:1.5px solid var(--ink);border-radius:8px;background:transparent;font-weight:600;font-size:.9rem;transition:background .15s}
+.btn:hover{background:rgba(21,35,59,.07)}
+.btn.p{background:var(--ink);color:#fff}
+.btn.p:hover{background:#26395B}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.paper{position:relative;height:clamp(360px,66vh,620px);border-radius:0 0 8px 8px;overflow:hidden}
+.paper::before{content:"";position:absolute;z-index:1;top:0;bottom:0;left:48px;width:2px;background:var(--red);opacity:.55;pointer-events:none}
+.back,#notes{position:absolute;inset:0;margin:0;border:0;padding:16px 22px 16px 64px;font:400 19px/32px var(--serif);letter-spacing:0;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;overflow-y:auto;scrollbar-width:none;width:100%;height:100%}
+.back::-webkit-scrollbar,#notes::-webkit-scrollbar{display:none}
+.back{color:transparent;background-image:linear-gradient(to bottom,transparent 31px,var(--rule) 31px);background-size:100% 32px;background-position:0 16px;background-attachment:local;pointer-events:none}
+.back mark{background:var(--hl);color:transparent;border-radius:3px;box-shadow:0 0 0 2px var(--hl)}
+.back mark.dim{background:var(--hl2);box-shadow:0 0 0 2px var(--hl2)}
+#notes{background:transparent;resize:none;outline:none;caret-color:var(--ink)}
+.paper:focus-within{box-shadow:inset 0 0 0 3px var(--ink)}
+.mode{margin:14px 4px 0;color:var(--ink2);font-size:.88rem}
+
+.tabs{display:flex;gap:4px;margin:0 0 -1px 10px;position:relative;z-index:1}
+.tab{padding:10px 18px 9px;border:0;border-radius:10px 10px 0 0;background:var(--tab);font-weight:600;color:var(--ink2)}
+.tab:hover{background:#D3DDEC}
+.tab[aria-selected="true"]{background:var(--paper);color:var(--ink);box-shadow:0 -2px 0 var(--hl) inset}
+.tab small{margin-left:6px;font-weight:500}
+.pbody{background:var(--paper);border-radius:8px;box-shadow:0 1px 0 rgba(21,35,59,.18),0 14px 30px -18px rgba(21,35,59,.45);padding:22px 24px 26px;min-height:420px}
+.pbody h3{margin:0 0 12px;font:600 1.3rem/1.2 var(--serif)}
+.lead{margin:0 0 16px;color:var(--ink2)}
+.empty{padding:30px 6px;text-align:center}
+.empty p{max-width:26em;margin:0 auto 14px;color:var(--ink2)}
+
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;margin:0 0 16px}
+.seg button{padding:7px 16px;border:0;background:transparent;font-weight:600;font-size:.9rem}
+.seg button+button{border-left:1.5px solid var(--ink)}
+.seg button[aria-checked="true"]{background:var(--ink);color:#fff}
+.sum{margin:0 0 18px;padding:0;list-style:none;display:grid;gap:12px}
+.sum li{position:relative;padding-left:20px;font:400 1.17rem/1.5 var(--serif)}
+.sum li::before{content:"";position:absolute;left:0;top:.3em;width:8px;height:1.05em;border-radius:2px;background:var(--hl)}
+.facts{margin:0 0 18px;color:var(--ink2);font-size:.92rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px;padding:0;list-style:none}
+.chip{display:inline-flex;align-items:baseline;gap:6px;padding:6px 12px;border:1.5px solid var(--ink);border-radius:99px;background:var(--hl2);font-weight:600;font-size:.92rem}
+.chip small{font-weight:500;color:var(--ink2)}
+.chip[aria-pressed="true"]{background:var(--hl);box-shadow:0 0 0 3px var(--ink) inset}
+.sub{margin:22px 0 8px;font:600 1.05rem/1.2 var(--ui)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.msg{margin:0;color:var(--ink2);font-size:.9rem}
+
+/* index cards (flashcards and quiz) */
+.meta{display:flex;justify-content:space-between;gap:10px;margin:0 0 10px;color:var(--ink2);font-size:.9rem}
+.bar{height:6px;margin:0 0 16px;border-radius:99px;background:var(--rule);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);width:0;transition:width .3s}
+.idx{position:relative;display:block;width:100%;min-height:250px;padding:0 26px 22px;border:1px solid var(--rule);border-radius:6px;text-align:left;background:var(--paper);box-shadow:0 1px 0 rgba(21,35,59,.15),0 8px 18px -12px rgba(21,35,59,.4);overflow:hidden;transition:transform .14s ease}
+.idx::before{content:"";position:absolute;left:0;right:0;top:42px;bottom:0;background:repeating-linear-gradient(to bottom,transparent 0 33px,var(--rule) 33px 34px);pointer-events:none}
+.idx::after{content:"";position:absolute;left:0;right:0;top:40px;height:2px;background:var(--red);pointer-events:none}
+.idx>*{position:relative;z-index:1}
+.idx.turn{transform:scaleY(.04)}
+.idx .cap{display:block;height:40px;margin:0;font:italic 400 .98rem/40px var(--serif);color:var(--ink2)}
+.idx .txt{display:block;margin-top:2px;font:400 1.4rem/34px var(--serif)}
+.idx .sub2{display:block;margin-top:14px;font:400 1rem/1.5 var(--serif);color:var(--ink2)}
+.idx .hint{display:block;margin-top:18px;font-size:.82rem;color:var(--ink2)}
+.idx mark{background:var(--hl);color:inherit;padding:0 2px;border-radius:2px}
+.acts{display:flex;gap:10px;margin-top:16px}
+.acts .btn{flex:1;padding:12px}
+.blank{display:inline-block;min-width:4.5em;border-bottom:2px solid var(--ink);vertical-align:baseline}
+.opts{display:grid;gap:10px;margin:16px 0 0;padding:0;list-style:none}
+.opt{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:1.5px solid var(--ink);border-radius:10px;background:var(--paper);text-align:left;font-weight:600}
+.opt:hover:not([disabled]){background:var(--hl2)}
+.opt .k{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ink);font-size:.82rem}
+.opt.right{background:#E3F4E8;border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:#FBE7E5;border-color:var(--bad);color:var(--bad)}
+.opt[disabled]{cursor:default}
+.fb{margin:14px 0 0;font-weight:600}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.rev{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.rev li{padding:12px 14px;border:1px solid var(--rule);border-radius:8px;font:400 1rem/1.5 var(--serif)}
+.rev b{display:block;margin-bottom:2px;font:600 .86rem var(--ui)}
+.score{font:600 2.4rem/1 var(--serif);margin:0 0 6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1 class="brand"><span>Notely</span></h1>
+    <p>Paste your class notes. Get a summary, flashcards and a quiz.</p>
+  </header>
+
+  <div class="main">
+    <section class="sheet" aria-labelledby="nt">
+      <div class="sbar">
+        <h2 id="nt">Your notes</h2>
+        <output id="wc" aria-live="polite">0 words</output>
+        <button class="btn" id="sample" type="button">Load sample notes</button>
+        <button class="btn" id="clear" type="button">Clear</button>
+      </div>
+      <div class="paper">
+        <div class="back" id="back" aria-hidden="true"></div>
+        <textarea id="notes" aria-label="Your notes" placeholder="Paste or type your notes here. English works best." spellcheck="true"></textarea>
+      </div>
+    </section>
+
+    <section aria-label="Study tools">
+      <div class="tabs" role="tablist" aria-label="Study tools">
+        <button class="tab" role="tab" id="t-sum" aria-controls="panel" aria-selected="true" data-tab="sum">Summary</button>
+        <button class="tab" role="tab" id="t-fc" aria-controls="panel" aria-selected="false" tabindex="-1" data-tab="fc">Flashcards<small id="n-fc"></small></button>
+        <button class="tab" role="tab" id="t-qz" aria-controls="panel" aria-selected="false" tabindex="-1" data-tab="qz">Quiz<small id="n-qz"></small></button>
+      </div>
+      <div class="pbody" id="panel" role="tabpanel" aria-labelledby="t-sum"></div>
+      <p class="mode" id="mode"></p>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function reEsc(s) { return s.replace(/[.*+?^${}()|[\]\\\-]/g, "\\$&"); }
+
+  /* To use a language model instead of the built-in engine, set LLM_PROVIDER to an async function.
+     It receives the notes as a string and returns any of:
+       { summary: [string], cards: [{ q, a }], quiz: [{ q, options: [string], answer: index, explain }] }
+     Anything it leaves out falls back to the offline engine. See the README. */
+  var LLM_PROVIDER = null;
+
+  var SAMPLE = "A neural network is a model made of layers of simple units called neurons. Each neuron multiplies its inputs by weights, adds a bias and passes the result through an activation function. The activation function lets the network learn curved patterns instead of only straight lines.\n\nTraining is the process of adjusting the weights so the predictions of the network get closer to the right answers. A loss function measures how far a prediction is from the correct answer. Gradient descent is an algorithm that nudges each weight in the direction that lowers the loss.\n\nBackpropagation is the method that works out how much each weight contributed to the loss, layer by layer, starting from the output. The learning rate controls how big each nudge is. If the learning rate is too high, the loss can bounce around and never settle. If the learning rate is too low, training becomes very slow.\n\nOverfitting happens when a network memorises its training examples and performs badly on new data. A validation set is held back during training to check for overfitting. Regularization techniques such as dropout reduce overfitting by randomly switching off neurons during training.";
+
+  /* ---------- tiny helpers ---------- */
+  function hash(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function shuffle(a, r) { var b = a.slice(); for (var i = b.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = b[i]; b[i] = b[j]; b[j] = t; } return b; }
+  function dict() { return Object.create(null); }
+  function cap1(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  /* ---------- the offline engine ---------- */
+  var STOP = Object.create(null);
+  ("a an the and or but if then else when while of to in on at by for with from as is are was were be been being it its this that these those there here which who whom whose what why how not no nor so than too very can could may might must shall should will would do does did done have has had having into over under again further once only own same such both each few more most other some any all about above after before between during through up down out off also just their they them he she we you your our his her i me my us one two three way ways make makes made get gets use used uses using often called called like even much many well still every very".split(" ")).forEach(function (w) { STOP[w] = 1; });
+  function stem(w) { w = w.replace(/'s$/, ""); return (w.length > 4 && /[^s]s$/.test(w) && !/(ous|ics|us|is|as)$/.test(w)) ? w.slice(0, -1) : w; }
+  function toks(s) { return (s.toLowerCase().match(/[a-z][a-z'\-]+/g) || []).map(function (w) { return w.replace(/^[-']+|[-']+$/g, ""); }).filter(Boolean); }
+  function mkRe(parts, flags) { return new RegExp("\\b" + parts.map(function (p) { return reEsc(p) + "(?:s|es)?"; }).join("[\\s\\-]+") + "\\b", flags); }
+
+  function sentencesOf(text) {
+    var P = "\u0001", out = [];
+    var t = text.replace(/\r/g, "").replace(/\b(e\.g|i\.e|etc|vs|approx|fig|dr|mr|ms|mrs)\./gi, function (m) { return m.replace(/\./g, P); }).replace(/(\d)\.(\d)/g, "$1" + P + "$2");
+    t.split(/\n+/).forEach(function (line) {
+      line = line.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "");
+      (line.match(/[^.!?]+(?:[.!?]+["')\]]*|$)/g) || []).forEach(function (p) { p = p.replace(new RegExp(P, "g"), ".").trim(); if (p.length > 1) out.push(p); });
+    });
+    return out;
+  }
+
+  var DEF = /^((?:a|an|the)\s+)?([A-Za-z][A-Za-z0-9\- ]{1,38}?)\s+(is|are|means|refers to)\s+(?:(?:a|an|the)\s+)?(.{12,})$/i;
+  var BADSUBJ = /^(it|this|that|there|they|these|those|which|what|if|when|each|one|we|you|he|she|here|as|so|but|and|then)\b/i;
+
+  function analyse(text) {
+    var sents = sentencesOf(text).map(function (t, i) { return { t: t, i: i, w: (t.match(/[A-Za-z0-9'’\-]+/g) || []).length }; });
+    var words = (text.match(/[A-Za-z0-9'’\-]+/g) || []).length;
+    var uni = dict(), bi = dict();
+    sents.forEach(function (s) {
+      var tk = toks(s.t);
+      tk.forEach(function (w, i) {
+        if (w.length < 3 || STOP[w]) return;
+        var k = stem(w), u = uni[k] || (uni[k] = { k: k, n: 0, forms: dict() });
+        u.n++; u.forms[w] = (u.forms[w] || 0) + 1;
+        var w2 = tk[i + 1];
+        if (w2 && w2.length >= 3 && !STOP[w2]) {
+          var bk = k + " " + stem(w2), b = bi[bk] || (bi[bk] = { k: bk, parts: [k, stem(w2)], n: 0, forms: dict() });
+          b.n++; b.forms[w + " " + w2] = (b.forms[w + " " + w2] || 0) + 1;
+        }
+      });
+    });
+    function top(o) { return Object.keys(o).sort(function (a, b) { return o[b] - o[a]; })[0].replace(/'s$/, ""); }
+    var bigs = Object.keys(bi).map(function (k) { return bi[k]; }).filter(function (b) { return b.n >= 2; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 4);
+    var cover = dict();
+    bigs.forEach(function (b) { b.parts.forEach(function (p) { cover[p] = (cover[p] || 0) + b.n; }); });
+    var unis = Object.keys(uni).map(function (k) { return uni[k]; }).filter(function (u) { return u.n >= 2 && (u.n - (cover[u.k] || 0)) >= 2; });
+    unis.sort(function (a, b) { return b.n - a.n || b.k.length - a.k.length; });
+    var terms = bigs.map(function (b) { return { k: b.k, parts: b.parts, n: b.n, shown: top(b.forms) }; })
+      .concat(unis.slice(0, 10 - bigs.length).map(function (u) { return { k: u.k, parts: [u.k], n: u.n, shown: top(u.forms) }; }));
+    if (terms.length < 4) {
+      Object.keys(uni).map(function (k) { return uni[k]; }).filter(function (u) { return u.n === 1 && u.k.length >= 7 && !terms.some(function (t) { return t.k === u.k; }); })
+        .sort(function (a, b) { return b.k.length - a.k.length; }).slice(0, 6 - terms.length)
+        .forEach(function (u) { terms.push({ k: u.k, parts: [u.k], n: 1, shown: top(u.forms) }); });
+    }
+    terms.forEach(function (t) { t.re = mkRe(t.parts, "gi"); t.rt = mkRe(t.parts, "i"); });
+    sents.forEach(function (s) {
+      s.terms = terms.filter(function (t) { return t.rt.test(s.t); });
+      var raw = s.terms.reduce(function (a, t) { return a + t.n; }, 0);
+      s.score = raw / Math.pow(Math.max(s.w, 5), 0.4) * (s.i === 0 ? 1.25 : 1) * (s.w > 40 ? 0.7 : 1) * (s.w < 6 ? 0.3 : 1);
+    });
+
+    var ranked = sents.filter(function (s) { return s.w >= 6; });
+    if (!ranked.length) ranked = sents.slice();
+    ranked = ranked.slice().sort(function (a, b) { return b.score - a.score; });
+
+    function summary(k) { return ranked.slice(0, Math.max(1, Math.min(k, Math.ceil(ranked.length * 0.6)))).sort(function (a, b) { return a.i - b.i; }); }
+
+    function clozes(limit) {
+      var out = [], usedTerm = dict();
+      ranked.forEach(function (s) {
+        if (out.length >= limit || s.w < 6 || s.w > 40) return;
+        var cand = s.terms.slice().sort(function (a, b) { return b.n - a.n; }).filter(function (t) { return !usedTerm[t.k]; })[0];
+        if (!cand) return;
+        var ans = "", count = 0;
+        var blanked = esc(s.t).replace(mkRe(cand.parts.map(esc), "gi"), function (m) { count++; if (!ans) ans = m; return '<span class="blank" role="img" aria-label="blank"></span>'; });
+        if (!ans || count > 2) return;
+        usedTerm[cand.k] = 1;
+        out.push({ s: s, term: cand, answer: ans, blanked: blanked });
+      });
+      return out;
+    }
+
+    var defs = [];
+    sents.forEach(function (s) {
+      if (defs.length >= 5) return;
+      var m = DEF.exec(s.t.replace(/[.!?]+$/, ""));
+      if (!m) return;
+      var subj = m[2].trim();
+      if (subj.split(/\s+/).length > 5 || BADSUBJ.test(subj)) return;
+      var art = (m[1] || "").toLowerCase(), verb = m[3].toLowerCase(), q;
+      if (verb === "means") q = "What does " + art + subj + " mean?";
+      else if (verb === "refers to") q = "What does " + art + subj + " refer to?";
+      else q = "What " + verb + " " + art + subj + "?";
+      defs.push({ id: "d" + hash(s.t), kind: "def", q: esc(q), a: s.t, src: s });
+    });
+    var cards = defs.slice();
+    var usedS = dict(); defs.forEach(function (d) { usedS[d.src.i] = 1; });
+    clozes(12).forEach(function (c) {
+      if (cards.length >= 12 || usedS[c.s.i]) return;
+      cards.push({ id: "c" + hash(c.s.t), kind: "cloze", q: c.blanked, a: c.answer, full: c.s.t, term: c.term });
+    });
+    return { words: words, sents: sents, terms: terms, summary: summary, clozes: clozes, cards: cards };
+  }
+
+  function buildQuiz(a, seedKey, attempt) {
+    var r = rng(hash(seedKey) + attempt * 7919), items = [];
+    a.clozes(8).forEach(function (c) {
+      var ans = c.answer, upper = /^[A-Z]/.test(ans), plural = /s$/i.test(ans), multi = c.term.parts.length > 1;
+      var pool = a.terms.filter(function (t) { return t.k !== c.term.k; }).map(function (t) { return t.shown; });
+      var pref = pool.filter(function (p) { return /s$/i.test(p) === plural && (p.indexOf(" ") > 0) === multi; });
+      var rest = pool.filter(function (p) { return pref.indexOf(p) < 0; });
+      var d = shuffle(pref, r).concat(shuffle(rest, r)).slice(0, 3).map(function (p) { return upper ? cap1(p) : p; });
+      var opts = shuffle([ans].concat(d), r);
+      if (opts.length < 2) return;
+      items.push({ q: c.blanked, options: opts, correct: opts.indexOf(ans), full: esc(c.s.t).replace(mkRe(c.term.parts.map(esc), "gi"), function (m) { return "<mark>" + m + "</mark>"; }) });
+    });
+    return items;
+  }
+
+  /* ---------- state ---------- */
+  var text = "", A = null, LLM = null, tab = "sum", sumLen = 5, focusKey = null;
+  var queue = [], cur = null, flipped = false, progress = {};
+  var quiz = { items: [], i: 0, picks: [], attempt: 0 };
+  try { progress = JSON.parse(localStorage.getItem("notely-progress") || "{}") || {}; } catch (e) { progress = {}; }
+  function saveProgress() { try { localStorage.setItem("notely-progress", JSON.stringify(progress)); } catch (e) {} }
+  function box(id) { return progress[id] || 0; }
+
+  var ta = $("#notes"), back = $("#back"), panel = $("#panel");
+
+  /* ---------- notes editor with highlights ---------- */
+  function paintBack() {
+    var html = esc(ta.value);
+    if (A && A.terms.length) {
+            var all = new RegExp(A.terms.map(function (t) { return "(" + mkRe(t.parts, "i").source + ")"; }).join("|"), "gi");
+      html = html.replace(all, function (m) {
+        var hit = A.terms.filter(function (t) { return t.rt.test(m); })[0];
+        var dim = focusKey && hit && hit.k !== focusKey;
+        return "<mark" + (dim ? ' class="dim"' : "") + ">" + m + "</mark>";
+      });
+    }
+    if (/\n$/.test(ta.value)) html += " ";
+    back.innerHTML = html;
+    back.scrollTop = ta.scrollTop;
+  }
+  ta.addEventListener("scroll", function () { back.scrollTop = ta.scrollTop; });
+
+  var timer = null;
+  ta.addEventListener("input", function () { updateCount(); clearTimeout(timer); timer = setTimeout(run, 220); try { localStorage.setItem("notely-text", ta.value); } catch (e) {} });
+  function updateCount() { var n = (ta.value.match(/[A-Za-z0-9'’\-]+/g) || []).length; $("#wc").textContent = n + (n === 1 ? " word" : " words"); }
+  $("#sample").addEventListener("click", function () { ta.value = SAMPLE; ta.scrollTop = 0; updateCount(); try { localStorage.setItem("notely-text", SAMPLE); } catch (e) {} run(); });
+  $("#clear").addEventListener("click", function () { ta.value = ""; updateCount(); try { localStorage.setItem("notely-text", ""); } catch (e) {} run(); ta.focus(); });
+
+  /* ---------- run the engine ---------- */
+  var runId = 0;
+  function run() {
+    var id = ++runId; text = ta.value; focusKey = null;
+    var enough = (text.match(/[A-Za-z]{3,}/g) || []).length >= 25;
+    A = enough ? analyse(text) : null; LLM = null;
+    afterAnalysis();
+    if (A && typeof LLM_PROVIDER === "function") {
+      Promise.resolve(LLM_PROVIDER(text)).then(function (r) { if (id !== runId || !r) return; LLM = r; afterAnalysis(); }).catch(function () {});
+    }
+  }
+  function cardsNow() {
+    if (LLM && LLM.cards && LLM.cards.length) return LLM.cards.map(function (c) { return { id: "l" + hash(c.q), kind: "llm", q: esc(c.q), a: c.a }; });
+    return A ? A.cards : [];
+  }
+  function afterAnalysis() {
+    paintBack();
+    var cards = cardsNow();
+    queue = cards.filter(function (c) { return box(c.id) < 2; }); cur = queue[0] || null; flipped = false;
+    quiz.attempt = 0; makeQuiz();
+    $("#n-fc").textContent = cards.length ? cards.length : "";
+    $("#n-qz").textContent = quiz.items.length ? quiz.items.length : "";
+    $("#mode").textContent = typeof LLM_PROVIDER === "function" ? "A language model helps write the summary, cards and quiz." : "Runs offline in your browser. Your notes never leave this page.";
+    render();
+  }
+  function makeQuiz() {
+    var items = [];
+    if (LLM && LLM.quiz && LLM.quiz.length) items = LLM.quiz.map(function (q) { return { q: esc(q.q), options: q.options.map(String), correct: q.answer, full: esc(q.explain || "") }; });
+    else if (A) items = buildQuiz(A, text, quiz.attempt);
+    quiz.items = items; quiz.i = 0; quiz.picks = [];
+  }
+
+  /* ---------- tabs ---------- */
+  var tabBtns = $$(".tab");
+  tabBtns.forEach(function (b, i) {
+    b.addEventListener("click", function () { setTab(b.dataset.tab, false); });
+    b.addEventListener("keydown", function (e) {
+      var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return;
+      e.preventDefault(); var n = tabBtns[(i + d + tabBtns.length) % tabBtns.length]; setTab(n.dataset.tab, true);
+    });
+  });
+  function setTab(t, focus) {
+    tab = t;
+    tabBtns.forEach(function (b) { var on = b.dataset.tab === t; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; if (on) { panel.setAttribute("aria-labelledby", b.id); if (focus) b.focus(); } });
+    render();
+  }
+
+  function emptyState() {
+    return '<div class="empty"><h3>Add some notes to begin</h3><p>Paste at least a few sentences on the left, or try the sample notes about how neural networks learn.</p><button class="btn p" id="useSample" type="button">Load sample notes</button></div>';
+  }
+  function render() {
+    if (!A) { panel.innerHTML = emptyState(); var u = $("#useSample"); if (u) u.addEventListener("click", function () { $("#sample").click(); }); return; }
+    if (tab === "sum") renderSum(); else if (tab === "fc") renderFc(); else renderQz();
+  }
+
+  /* ---------- summary ---------- */
+  function renderSum() {
+    var list = LLM && LLM.summary && LLM.summary.length ? LLM.summary : A.summary(sumLen).map(function (s) { return s.t; });
+    var sw = list.join(" ").split(/\s+/).length, pct = Math.max(1, Math.round(sw / Math.max(1, A.words) * 100));
+    var mins = Math.max(1, Math.round(A.words / 200));
+    panel.innerHTML = '<h3>Summary</h3><div class="seg" role="radiogroup" aria-label="Summary length">' +
+      [[3, "Short"], [5, "Medium"], [7, "Long"]].map(function (o) { return '<button type="button" role="radio" aria-checked="' + (sumLen === o[0]) + '" data-len="' + o[0] + '">' + o[1] + "</button>"; }).join("") + '</div>' +
+      '<ul class="sum">' + list.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + '</ul>' +
+      '<p class="facts">Your notes have ' + A.words + ' words in ' + A.sents.length + ' sentences, about ' + mins + (mins === 1 ? " minute" : " minutes") + ' to read. This summary is ' + pct + '% of that.</p>' +
+      '<div class="row"><button class="btn p" id="copy" type="button">Copy summary</button><p class="msg" id="cmsg" role="status"></p></div>' +
+      '<h4 class="sub">Key terms</h4><p class="msg" style="margin-bottom:10px">Select a term to find it in your notes.</p><ul class="chips">' +
+      A.terms.map(function (t) { return '<li><button class="chip" type="button" aria-pressed="' + (focusKey === t.k) + '" data-k="' + esc(t.k) + '">' + esc(t.shown) + " <small>" + t.n + "×</small></button></li>"; }).join("") + "</ul>";
+    $$("[data-len]", panel).forEach(function (b) { b.addEventListener("click", function () { sumLen = +b.dataset.len; renderSum(); $('[data-len="' + sumLen + '"]', panel).focus(); }); });
+    $$(".chip", panel).forEach(function (b) { b.addEventListener("click", function () { focusKey = focusKey === b.dataset.k ? null : b.dataset.k; paintBack(); $$(".chip", panel).forEach(function (c) { c.setAttribute("aria-pressed", String(c.dataset.k === focusKey)); }); }); });
+    $("#copy", panel).addEventListener("click", function () {
+      var out = list.join("\n"), m = $("#cmsg", panel);
+      function ok() { m.textContent = "Copied."; } function no() { m.textContent = "Copy is blocked here. Select the text and copy it."; }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(out).then(ok, function () { legacy(out) ? ok() : no(); }); else legacy(out) ? ok() : no();
+    });
+  }
+  function legacy(s) { try { var t = document.createElement("textarea"); t.value = s; t.style.cssText = "position:fixed;left:-9999px"; document.body.appendChild(t); t.select(); var ok = document.execCommand("copy"); t.remove(); return ok; } catch (e) { return false; } }
+
+  /* ---------- flashcards ---------- */
+  function renderFc() {
+    var cards = cardsNow(), known = cards.filter(function (c) { return box(c.id) >= 2; }).length;
+    if (!cards.length) { panel.innerHTML = '<h3>Flashcards</h3><p class="lead">These notes do not have enough clear definitions or repeated terms to make cards. Add a few more sentences.</p>'; return; }
+    var head = '<h3>Flashcards</h3><div class="meta"><span>' + (cur ? queue.length + " left in this round" : "Round complete") + '</span><span>Known ' + known + " of " + cards.length + '</span></div><div class="bar"><i style="width:' + Math.round(known / cards.length * 100) + '%"></i></div>';
+    if (!cur) {
+      var all = known === cards.length;
+      panel.innerHTML = head + '<div class="empty"><p class="score">' + (all ? "All cards known" : "Round complete") + '</p><p>' + (all ? "You marked every card as known twice. Reset your progress to practise again." : "Cards you missed come back next round, until you get them right twice.") + '</p><div class="row" style="justify-content:center">' + (all ? "" : '<button class="btn p" id="again-round" type="button">Study the rest</button>') + '<button class="btn" id="reset" type="button">Reset progress</button></div></div>';
+      var ar = $("#again-round", panel); if (ar) ar.addEventListener("click", function () { queue = cards.filter(function (c) { return box(c.id) < 2; }); cur = queue[0] || null; flipped = false; renderFc(); });
+      $("#reset", panel).addEventListener("click", function () { cards.forEach(function (c) { delete progress[c.id]; }); saveProgress(); queue = cards.slice(); cur = queue[0]; flipped = false; renderFc(); });
+      return;
+    }
+    var front = cur.kind === "cloze" ? "Fill in the blank" : "Question";
+    panel.innerHTML = head + '<button class="idx" id="idx" type="button" aria-live="polite">' +
+      (flipped
+        ? '<span class="cap">Answer</span><span class="txt">' + (cur.kind === "cloze" ? esc(cur.a) : esc(cur.a)) + "</span>" + (cur.kind === "cloze" ? '<span class="sub2">' + esc(cur.full) + "</span>" : "")
+        : '<span class="cap">' + front + '</span><span class="txt">' + cur.q + '</span><span class="hint">Select the card, or press Space, to turn it over.</span>') +
+      '</button><div class="acts"><button class="btn" id="again" type="button"' + (flipped ? "" : " disabled") + '>Again</button><button class="btn p" id="got" type="button"' + (flipped ? "" : " disabled") + '>Got it</button></div>' +
+      '<p class="msg" style="margin-top:12px">Get a card right twice and it leaves the round.</p>';
+    var idx = $("#idx", panel);
+    idx.addEventListener("click", function () {
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduce) { flipped = !flipped; renderFc(); $("#idx", panel).focus(); return; }
+      idx.classList.add("turn"); setTimeout(function () { flipped = !flipped; renderFc(); $("#idx", panel).focus(); }, 140);
+    });
+    function next(good) {
+      if (!flipped) return;
+      var c = queue.shift();
+      if (good) progress[c.id] = Math.min(3, box(c.id) + 1); else { progress[c.id] = 0; queue.push(c); }
+      saveProgress(); cur = queue[0] || null; flipped = false; renderFc(); var i2 = $("#idx", panel); if (i2) i2.focus();
+    }
+    $("#again", panel).addEventListener("click", function () { next(false); });
+    $("#got", panel).addEventListener("click", function () { next(true); });
+  }
+
+  /* ---------- quiz ---------- */
+  function renderQz() {
+    if (quiz.items.length < 3 && !(LLM && LLM.quiz)) { panel.innerHTML = '<h3>Quiz</h3><p class="lead">A quiz needs at least three sentences that each hold one of your key terms. Add a few more notes and try again.</p>'; return; }
+    var n = quiz.items.length;
+    if (quiz.i >= n) {
+      var score = quiz.picks.filter(function (p, i) { return p === quiz.items[i].correct; }).length;
+      panel.innerHTML = '<h3>Quiz</h3><p class="score">' + score + " of " + n + '</p><p class="lead">' + (score === n ? "Perfect. Every answer was right." : score >= n / 2 ? "A solid start. Look at what you missed below." : "Worth another pass through the summary and flashcards.") + '</p><ul class="rev">' +
+        quiz.items.map(function (q, i) { var ok = quiz.picks[i] === q.correct; return "<li><b>" + (ok ? "Correct" : "Missed") + ". Answer: " + esc(q.options[q.correct]) + "</b>" + q.full + "</li>"; }).join("") +
+        '</ul><div class="row" style="margin-top:18px"><button class="btn p" id="retry" type="button">Try a new quiz</button></div>';
+      $("#retry", panel).addEventListener("click", function () { quiz.attempt++; makeQuiz(); renderQz(); });
+      return;
+    }
+    var q = quiz.items[quiz.i], picked = quiz.picks[quiz.i], answered = picked !== undefined;
+    panel.innerHTML = '<h3>Quiz</h3><div class="meta"><span>Question ' + (quiz.i + 1) + " of " + n + '</span><span>' + quiz.picks.filter(function (p, i) { return p === quiz.items[i].correct; }).length + ' right so far</span></div><div class="bar"><i style="width:' + Math.round(quiz.i / n * 100) + '%"></i></div>' +
+      '<div class="idx" style="cursor:default;min-height:190px"><span class="cap">Which term fits the blank?</span><span class="txt" style="font-size:1.25rem">' + q.q + '</span></div>' +
+      '<ul class="opts">' + q.options.map(function (o, i) { var cls = answered ? (i === q.correct ? " right" : i === picked ? " wrong" : "") : ""; return '<li><button class="opt' + cls + '" type="button" data-i="' + i + '"' + (answered ? " disabled" : "") + '><span class="k">' + "ABCD".charAt(i) + "</span>" + esc(o) + (answered && i === q.correct ? " (correct)" : answered && i === picked ? " (your answer)" : "") + "</button></li>"; }).join("") + "</ul>" +
+      (answered ? '<p class="fb ' + (picked === q.correct ? "ok" : "no") + '" role="status">' + (picked === q.correct ? "Correct." : "Not quite. The answer is " + esc(q.options[q.correct]) + ".") + '</p><div class="idx" style="min-height:0;margin-top:12px;padding-bottom:16px;cursor:default"><span class="cap">The full sentence</span><span class="txt" style="font-size:1.1rem;line-height:34px">' + q.full + '</span></div><div class="acts"><button class="btn p" id="nextq" type="button">' + (quiz.i === n - 1 ? "See my score" : "Next question") + "</button></div>" : "");
+    $$(".opt", panel).forEach(function (b) { b.addEventListener("click", function () { quiz.picks[quiz.i] = +b.dataset.i; renderQz(); var nb = $("#nextq", panel); if (nb) nb.focus(); }); });
+    var nx = $("#nextq", panel); if (nx) nx.addEventListener("click", function () { quiz.i++; renderQz(); var f = $(".opt, #retry", panel); if (f) f.focus(); });
+  }
+
+  /* ---------- start ---------- */
+  var saved = null; try { saved = localStorage.getItem("notely-text"); } catch (e) {}
+  ta.value = saved !== null ? saved : SAMPLE;
+  updateCount(); run();
+})();
+</script>
+</body>
+</html>
